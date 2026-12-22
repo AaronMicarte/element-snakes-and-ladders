@@ -1,0 +1,237 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --surface-bg: #e4ebe6;
+  --surface-panel: #f5f2ea;
+  --surface-tray: #ece6d8;
+  --surface-muted: #dbd5c5;
+  --surface-tile-a: #faf7f0;
+  --surface-tile-b: #dde6df;
+  --surface-hazard: #f3dce0;
+  --ink: #1a2d30;
+  --ink-muted: #4b5f61;
+  --border-hairline: rgba(26, 45, 48, 0.16);
+  --border-strong: rgba(26, 45, 48, 0.34);
+  --board-frame: #20373b;
+  --board-frame-edge: #142427;
+  --snake: #a9324b;
+  --snake-belly: #e49aa8;
+  --snake-soft: rgba(169, 50, 75, 0.13);
+  --ladder: #9c6614;
+  --ladder-soft: rgba(156, 102, 20, 0.14);
+  --accent: #1a3d42;
+  --accent-ledge: #0f2528;
+  --accent-hover: #234f56;
+  --accent-ink: #f7f4ec;
+  --ok: #1b6b45;
+  --ok-soft: rgba(27, 107, 69, 0.13);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-bg: #111d1f;
+  --surface-panel: #18282b;
+  --surface-tray: #142225;
+  --surface-muted: #21363a;
+  --surface-tile-a: #1c2f33;
+  --surface-tile-b: #22393d;
+  --surface-hazard: #362026;
+  --ink: #ece9e0;
+  --ink-muted: #9ab0ae;
+  --border-hairline: rgba(236, 233, 224, 0.13);
+  --border-strong: rgba(236, 233, 224, 0.28);
+  --board-frame: #0b1416;
+  --board-frame-edge: #050a0b;
+  --snake: #e06c85;
+  --snake-belly: #f7b3c0;
+  --snake-soft: rgba(224, 108, 133, 0.16);
+  --ladder: #dfaa4e;
+  --ladder-soft: rgba(223, 170, 78, 0.16);
+  --accent: #8cc9ba;
+  --accent-ledge: #569284;
+  --accent-hover: #a0d7c9;
+  --accent-ink: #102022;
+  --ok: #6ee7b7;
+  --ok-soft: rgba(110, 231, 183, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(rgba(26, 45, 48, 0.045) 1px, transparent 1px),
+    radial-gradient(rgba(26, 45, 48, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  color: var(--ink);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(rgba(236, 233, 224, 0.03) 1px, transparent 1px),
+    radial-gradient(rgba(236, 233, 224, 0.018) 1px, transparent 1px);
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Physical printed-press buttons */
+.btn-press {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid var(--accent-ledge);
+  box-shadow: 0 3px 0 var(--accent-ledge);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 140ms ease;
+}
+
+.btn-press:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--accent-ledge);
+}
+
+.btn-press:disabled {
+  background-color: var(--surface-muted);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+  opacity: 0.88;
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-flat {
+  background-color: var(--surface-panel);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  transition: background-color 140ms ease, transform 90ms ease;
+}
+
+.btn-flat:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+}
+
+.btn-flat:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Tactile game animations (compositor-only) */
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px) rotate(var(--tile-rot, 0deg)); }
+  50% { transform: translateY(-6px) rotate(calc(var(--tile-rot, 0deg) + 1.4deg)); }
+}
+
+@keyframes dice-tumble {
+  0% { transform: scale(1) rotate(0deg) translateY(0); }
+  22% { transform: scale(1.12) rotate(130deg) translateY(-9px); }
+  48% { transform: scale(0.95) rotate(250deg) translateY(2px); }
+  74% { transform: scale(1.06) rotate(330deg) translateY(-3px); }
+  100% { transform: scale(1) rotate(360deg) translateY(0); }
+}
+
+@keyframes token-hop {
+  0% { transform: translate(-50%, -50%) scale(1, 1); }
+  30% { transform: translate(-50%, -88%) scale(0.86, 1.16); }
+  65% { transform: translate(-50%, -44%) scale(1.14, 0.88); }
+  100% { transform: translate(-50%, -50%) scale(1, 1); }
+}
+
+@keyframes token-idle {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -55%) scale(1.04); }
+}
+
+@keyframes panel-enter {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  85% { transform: translateX(2px); }
+}
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.92); }
+  70% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: translate(-50%, -50%) scale(0.84); opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) scale(1.38); opacity: 0; }
+}
+
+@keyframes confetti-drop {
+  0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 100vh, 0) rotate(var(--spin, 540deg)); opacity: 0; }
+}
+
+.animate-float-tile {
+  animation: float-gentle 5.4s ease-in-out infinite;
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-token-hop {
+  animation: token-hop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-token-idle {
+  animation: token-idle 2.3s ease-in-out infinite;
+}
+
+.animate-panel-enter {
+  animation: panel-enter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-shake-x {
+  animation: shake-x 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.animate-pop-in {
+  animation: pop-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

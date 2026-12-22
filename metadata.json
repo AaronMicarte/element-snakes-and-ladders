@@ -1,0 +1,6 @@
+{
+  "name": "Element Snakes and Ladders",
+  "description": "A tactile chemistry board game where players roll the dice, climb brass ladders, dodge snakes, and name elements from the periodic table with custom avatars and sound effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
