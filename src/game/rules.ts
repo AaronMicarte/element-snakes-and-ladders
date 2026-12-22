@@ -258,6 +258,27 @@ export function buildMovePath(from: number, to: number): number[] {
   return path;
 }
 
+/**
+ * Returns the full hop sequence for a roll, bouncing backward from BOARD_SIZE
+ * when the roll goes past the final square (e.g. 48 + 5 -> [49, 50, 49, 48, 47]).
+ */
+export function buildBouncePath(from: number, dieValue: number): number[] {
+  const next = from + dieValue;
+  if (next <= BOARD_SIZE) {
+    return buildMovePath(from, next);
+  }
+  const path: number[] = [];
+  for (let s = from + 1; s <= BOARD_SIZE; s++) {
+    path.push(s);
+  }
+  const bounce = next - BOARD_SIZE;
+  const target = Math.max(1, BOARD_SIZE - bounce);
+  for (let s = BOARD_SIZE - 1; s >= target; s--) {
+    path.push(s);
+  }
+  return path;
+}
+
 export function getElementForSquare(
   square: number,
   difficulty: DifficultyId,
@@ -362,7 +383,8 @@ export function resolveRoll(
 ): { target: number; overshoot: boolean } {
   const next = from + dieValue;
   if (next > BOARD_SIZE) {
-    return { target: from, overshoot: true };
+    const bounce = next - BOARD_SIZE;
+    return { target: Math.max(1, BOARD_SIZE - bounce), overshoot: true };
   }
   return { target: next, overshoot: false };
 }

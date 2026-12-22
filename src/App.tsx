@@ -20,6 +20,7 @@ import {
   BOARD_SIZE,
   DIFFICULTY_IDS,
   LEVELS,
+  buildBouncePath,
   buildMovePath,
   calculateTurnPoints,
   generateBoardElements,
@@ -512,27 +513,9 @@ export default function App() {
       const from = player.position;
       const { target, overshoot } = resolveRoll(from, rolled);
 
-      if (overshoot) {
-        soundEngine.playOvershoot();
-        setFeedback({
-          kind: 'overshoot',
-          title: `Rolled ${rolled} — too high`,
-          detail: `Need exactly ${BOARD_SIZE - from} to reach square ${BOARD_SIZE}.`,
-        });
-        pushActivity(
-          player.config,
-          `Rolled ${rolled} (needed ${BOARD_SIZE - from})`,
-          'neutral'
-        );
-        setTurnStage('feedback');
-        schedule(() => {
-          setFeedback(null);
-          advanceTurn(false);
-        }, 1200);
-        return;
-      }
-
-      const path = buildMovePath(from, target);
+      const path = overshoot
+        ? buildBouncePath(from, rolled)
+        : buildMovePath(from, target);
       setMovingPlayerIdx(pIdx);
       setTurnStage('moving');
 
@@ -548,6 +531,24 @@ export default function App() {
 
       schedule(() => {
         setMovingPlayerIdx(null);
+
+        if (overshoot) {
+          soundEngine.playOvershoot();
+          setFeedback({
+            kind: 'overshoot',
+            title: `Bounced back to square ${target}`,
+            detail: `Rolled ${rolled} past ${BOARD_SIZE} — no question this turn.`,
+            fromSquare: from,
+            toSquare: target,
+          });
+          pushActivity(player.config, `Bounced ${from} → ${target}`, 'neutral');
+          setTurnStage('feedback');
+          schedule(() => {
+            setFeedback(null);
+            advanceTurn(false);
+          }, 1500);
+          return;
+        }
 
         // Snake-head squares are pure hazards — NO element quiz, always slide straight down!
         if (isSnakeSquare(target)) {
@@ -1019,7 +1020,9 @@ export default function App() {
                 <span>3 streak · +50 bonus</span>
               </span>
             </div>
-            <span className="font-mono-num">6 rolls again · exact 50 wins</span>
+            <span className="font-mono-num">
+              6 rolls again · overshoot bounces back
+            </span>
           </div>
         </div>
 

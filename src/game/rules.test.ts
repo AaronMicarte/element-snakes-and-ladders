@@ -8,6 +8,7 @@ import {
   LADDERS,
   LEVELS,
   SNAKES,
+  buildBouncePath,
   buildMovePath,
   calculateTurnPoints,
   generateBoardElements,
@@ -154,9 +155,14 @@ test('generateChoices always returns 4 unique options containing target', () => 
   assert.ok(choices.includes('Nitrogen'));
 });
 
-test('resolveRoll enforces exact 50 rule and JUMPS map snakes/ladders accurately', () => {
+test('resolveRoll bounces back past 50 and buildBouncePath matches step sequence', () => {
   assert.deepEqual(resolveRoll(47, 3), { target: 50, overshoot: false });
-  assert.deepEqual(resolveRoll(47, 4), { target: 47, overshoot: true });
+  assert.deepEqual(resolveRoll(48, 5), { target: 47, overshoot: true });
+  assert.deepEqual(resolveRoll(47, 4), { target: 49, overshoot: true });
+  assert.deepEqual(resolveRoll(49, 6), { target: 45, overshoot: true });
+  assert.deepEqual(buildBouncePath(48, 5), [49, 50, 49, 48, 47]);
+  assert.deepEqual(buildBouncePath(47, 4), [48, 49, 50, 49]);
+  assert.deepEqual(buildBouncePath(47, 3), [48, 49, 50]);
   assert.equal(getJumpDestination(3), 18);
   assert.equal(getJumpDestination(49), 32);
   assert.equal(getJumpDestination(12), null);
