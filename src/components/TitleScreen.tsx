@@ -112,7 +112,7 @@ export function TitleScreen({
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-[#2e484c] max-w-[42ch] leading-relaxed">
-            Fifty shuffled squares. Climb brass ladders, drop straight down snake hazards, and earn shields with three right in a row.
+            Fifty shuffled squares. Climb brass ladders, drop straight down snake hazards, and earn bonus points on streaks.
           </p>
 
           {/* Difficulty segmented selector (Easy / Medium / Hard / Extreme) */}

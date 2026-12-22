@@ -9,11 +9,11 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Shield,
   Sun,
   Users,
   Volume2,
   VolumeX,
+  Zap,
 } from 'lucide-react';
 import { CATEGORY_META } from './game/elements';
 import {
@@ -64,7 +64,6 @@ function createInitialPlayers(
     score: 0,
     streak: 0,
     bestStreak: 0,
-    shields: 0,
     correctCount: 0,
     wrongCount: 0,
     laddersClimbed: 0,
@@ -359,18 +358,19 @@ export default function App() {
 
       // Correct answer!
       const nextStreak = player.streak + 1;
-      const earnedShield = nextStreak % 3 === 0 && player.shields < 2;
-      const nextShields = Math.min(2, player.shields + (earnedShield ? 1 : 0));
-      const earned = calculateTurnPoints(
-        diff,
-        timeLeft,
-        activeQuiz.totalTime,
-        nextStreak,
-        activeQuiz.hintUsed
-      );
+      const streakMilestone = nextStreak % 3 === 0;
+      const bonusPoints = streakMilestone ? 50 : 0;
+      const earned =
+        calculateTurnPoints(
+          diff,
+          timeLeft,
+          activeQuiz.totalTime,
+          nextStreak,
+          activeQuiz.hintUsed
+        ) + bonusPoints;
 
-      if (earnedShield) {
-        soundEngine.playShieldEarn();
+      if (streakMilestone) {
+        soundEngine.playStreakBonus();
       } else {
         soundEngine.playCorrect(nextStreak);
       }
@@ -387,16 +387,15 @@ export default function App() {
             score: p.score + earned,
             streak: nextStreak,
             bestStreak: Math.max(p.bestStreak, nextStreak),
-            shields: nextShields,
             correctCount: p.correctCount + 1,
           };
         })
       );
 
       setFeedback({
-        kind: earnedShield ? 'shield' : 'correct',
-        title: earnedShield
-          ? 'Correct · +1 Snake Shield'
+        kind: 'correct',
+        title: streakMilestone
+          ? `Correct · +50 Streak Bonus`
           : `Correct · ${activeQuiz.element.name}`,
         detail: `${activeQuiz.element.symbol} (#${activeQuiz.element.number})${
           nextStreak >= 2 ? ` · ${nextStreak} in a row` : ''
@@ -407,7 +406,7 @@ export default function App() {
       pushActivity(
         player.config,
         `Named ${activeQuiz.element.symbol} (+${earned}${
-          earnedShield ? ', shield' : ''
+          streakMilestone ? ', streak' : ''
         })`,
         'good'
       );
@@ -550,63 +549,43 @@ export default function App() {
       schedule(() => {
         setMovingPlayerIdx(null);
 
-        // Snake-head squares are pure hazards — NO element quiz! Slide right down (unless shielded).
+        // Snake-head squares are pure hazards — NO element quiz, always slide straight down!
         if (isSnakeSquare(target)) {
           const dropTo = getJumpDestination(target)!;
-          if (player.shields > 0) {
-            soundEngine.playShieldSave();
-            setPlayers((prev) =>
-              prev.map((p, i) =>
-                i === pIdx ? { ...p, shields: Math.max(0, p.shields - 1) } : p
-              )
-            );
-            setFeedback({
-              kind: 'shield',
-              title: 'Snake shield blocked the bite',
-              detail: `Stayed safely on square ${target} instead of dropping to ${dropTo}.`,
-            });
-            pushActivity(
-              player.config,
-              `Shield blocked snake on ${target}`,
-              'jump'
-            );
-            setTurnStage('feedback');
-            schedule(() => {
-              setFeedback(null);
-              advanceTurn(rolled === 6);
-            }, 1350);
-            return;
-          }
-
           setTurnStage('jumping');
           setHighlightedJump({ from: target, to: dropTo, type: 'snake' });
-          soundEngine.playSnake();
-          setShakeBoard(true);
-          schedule(() => setShakeBoard(false), 320);
-          setPlayers((prev) =>
-            prev.map((p, i) =>
-              i === pIdx
-                ? {
-                    ...p,
-                    position: dropTo,
-                    snakesHit: p.snakesHit + 1,
-                    streak: 0,
-                  }
-                : p
-            )
-          );
           setFeedback({
             kind: 'snake',
             title: `Snake hazard · down to ${dropTo}`,
-            detail: `Landed on snake square ${target} and slid straight down.`,
+            detail: `Landed on snake square ${target} — sliding straight down!`,
             fromSquare: target,
             toSquare: dropTo,
           });
-          pushActivity(player.config, `Snake ${target} → ${dropTo}`, 'bad');
+          soundEngine.playSnake();
+          setShakeBoard(true);
+          schedule(() => setShakeBoard(false), 320);
+
+          // Brief beat so the player clearly sees themselves land on the snake head before sliding
+          schedule(() => {
+            setPlayers((prev) =>
+              prev.map((p, i) =>
+                i === pIdx
+                  ? {
+                      ...p,
+                      position: dropTo,
+                      snakesHit: p.snakesHit + 1,
+                      streak: 0,
+                    }
+                  : p
+              )
+            );
+            pushActivity(player.config, `Snake ${target} → ${dropTo}`, 'bad');
+          }, 260);
+
           schedule(() => {
             setFeedback(null);
             advanceTurn(false);
-          }, 1350);
+          }, 1850);
           return;
         }
 
@@ -1033,11 +1012,11 @@ export default function App() {
                 <span>Snake · instant slide</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <Shield
+                <Zap
                   className="w-3.5 h-3.5"
                   style={{ color: 'var(--ladder)' }}
                 />
-                <span>3 streak · shield</span>
+                <span>3 streak · +50 bonus</span>
               </span>
             </div>
             <span className="font-mono-num">6 rolls again · exact 50 wins</span>
@@ -1086,13 +1065,13 @@ export default function App() {
                   <span>
                     Sq {activePlayer.position === 0 ? 'start' : activePlayer.position} · {activePlayer.score} pts
                   </span>
-                  {activePlayer.shields > 0 && (
+                  {activePlayer.streak >= 2 && (
                     <span
                       className="inline-flex items-center gap-0.5 font-bold"
                       style={{ color: 'var(--ladder)' }}
                     >
-                      · <Shield className="w-3 h-3" />
-                      {activePlayer.shields}
+                      · <Zap className="w-3 h-3" />
+                      {activePlayer.streak} streak
                     </span>
                   )}
                 </div>
@@ -1269,13 +1248,6 @@ export default function App() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-bold truncate flex items-center gap-1">
                             {p.config.name}
-                            {p.shields > 0 && (
-                              <Shield
-                                className="w-3.5 h-3.5 shrink-0"
-                                style={{ color: 'var(--ladder)' }}
-                                aria-label={`${p.shields} shield`}
-                              />
-                            )}
                           </span>
                           <span
                             className="font-mono-num text-xs whitespace-nowrap"

@@ -519,10 +519,7 @@ export function GameBoard({
                     left: '50%',
                     top: '50%',
                     transform: 'translate(-50%, -50%)',
-                    filter:
-                      player.shields > 0
-                        ? 'drop-shadow(0 0 6px rgba(223, 170, 78, 0.95)) drop-shadow(0 2px 3px rgba(10, 26, 30, 0.38))'
-                        : 'drop-shadow(0 2.5px 4px rgba(10, 26, 30, 0.38))',
+                    filter: 'drop-shadow(0 2.5px 4px rgba(10, 26, 30, 0.38))',
                   }}
                 >
                   <div

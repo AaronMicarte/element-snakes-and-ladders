@@ -243,15 +243,10 @@ class SoundEngine {
     this.tone(783.99 * factor, 0.36, { type: 'triangle', volume: 0.1, delay: 0.14 });
   }
 
-  public playShieldEarn(): void {
+  public playStreakBonus(): void {
     this.tone(587.33, 0.16, { type: 'sine', volume: 0.09, delay: 0 });
     this.tone(880.0, 0.28, { type: 'triangle', volume: 0.1, delay: 0.08 });
     this.tone(1174.66, 0.32, { type: 'sine', volume: 0.08, delay: 0.16 });
-  }
-
-  public playShieldSave(): void {
-    this.tone(440, 0.2, { type: 'triangle', volume: 0.11, endFreq: 660, delay: 0 });
-    this.tone(660, 0.3, { type: 'sine', volume: 0.11, endFreq: 880, delay: 0.12 });
   }
 
   public playBonusRoll(): void {

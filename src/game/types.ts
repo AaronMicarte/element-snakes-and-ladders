@@ -78,7 +78,6 @@ export interface PlayerState {
   score: number;
   streak: number;
   bestStreak: number;
-  shields: number;
   correctCount: number;
   wrongCount: number;
   laddersClimbed: number;
@@ -106,7 +105,6 @@ export interface FeedbackState {
     | 'overshoot'
     | 'ladder'
     | 'snake'
-    | 'shield'
     | 'bonus'
     | 'win';
   title: string;
